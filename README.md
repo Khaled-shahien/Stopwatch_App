@@ -1,140 +1,58 @@
 # Stopwatch App
 
-A modern, elegant stopwatch application built with Flutter. This app provides precise time tracking with a sleek, intuitive interface designed for both casual and professional use.
+Stopwatch App is a focused Flutter exercise in timer state, responsive layout,
+and clear interaction feedback. It provides start, pause, resume, and reset
+controls in a compact mobile interface.
 
-## 📱 Screenshots
+## Interface
 
 <p align="center">
-  <img src="screenshot/Screenshot_1.png" width="300" alt="Screenshot_1"/>
-  <img src="screenshot/Screenshot_2.png" width="300" alt="Screenshot_2"/>
-
+  <img src="screenshot/Screenshot_1.png" width="36%" alt="Stopwatch ready state">
+  <img src="screenshot/Screenshot_2.png" width="36%" alt="Stopwatch running state">
 </p>
 
-## 🌟 Features
+## What it demonstrates
 
-- **Start Button**: Initiates the stopwatch to start counting
-- **Stop Button**: Pauses the stopwatch when clicked
-- **Reset Button**: Resets the stopwatch back to 00:00
-- **Elapsed Time Display**: Shows time in a clear, easy-to-read format (MM:SS.hh)
-- **Visual Progress Indicator**: Circular progress bar showing seconds progression
-- **Hundredths Precision**: Accurate time tracking down to hundredths of a second
-- **Modern UI**: Sleek dark theme with intuitive controls
-- **Responsive Design**: Works seamlessly on all screen sizes
+- Accurate elapsed-time presentation
+- Start, pause, resume, and reset interactions
+- Button state and visual feedback
+- Responsive Flutter layout and reusable stopwatch widgets
+- A widget test for the core screen behavior
 
-## 🛠️ Technologies & Packages
-
-### Core Technologies
-- **Flutter**: Cross-platform mobile development framework
-- **Dart**: Programming language for Flutter
-
-### Key Packages
-- **flutter_lints**: Official linter rules for Flutter apps
-
-## 🏗️ Architecture
-
-The app follows a clean architecture with clear separation of concerns:
-
-```
+```text
 lib/
-├── core/                          # App-wide constants and utilities
-│   └── constants.dart            # App constants and color definitions
-└── features/                     # Feature-based modules
-    └── stopwatch/
-        └── presentation/
-            ├── screens/          # UI screens
-            │   └── stopwatch_screen.dart
-            └── widgets/          # Reusable UI components
-                └── stopwatch_widgets.dart
+├── core/constants.dart
+├── features/stopwatch/presentation/
+│   ├── screens/
+│   └── widgets/
+└── main.dart
 ```
 
-## 🎨 UI/UX Design
+## Run locally
 
-### Color Palette
-- **Primary Purple**: `#6C63FF` - Used for active elements and progress indicators
-- **Error Red**: `#FF5252` - Used for stop button and error states
-- **Dark Background**: `#1B202D` - Sleek dark theme background
-- **Secondary Blue**: `#03DAC6` - Accent colors
-
-### Typography
-- **Monospace Font**: Used for time display for consistent character width
-- **Large Readable Numbers**: 60px for main time, 30px for hundredths
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Flutter SDK (3.0.0 or higher)
-- Dart SDK
-- Android Studio or VS Code
-
-### Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/stopwatch_app.git
-   ```
-
-2. Navigate to the project directory:
-   ```bash
-   cd stopwatch_app
-   ```
-
-3. Install dependencies:
-   ```bash
-   flutter pub get
-   ```
-
-4. Run the app:
-   ```bash
-   flutter run
-   ```
-
-## 📁 Project Structure
-
-The app follows a feature-first architecture where functionality is organized by features:
-
-```
-lib/
-├── core/
-│   └── constants.dart           # App constants, colors, and values
-└── features/
-    └── stopwatch/
-        └── presentation/
-            ├── screens/
-            │   └── stopwatch_screen.dart  # Main stopwatch UI and logic
-            └── widgets/
-                └── stopwatch_widgets.dart # Reusable UI components
-```
-
-## 📊 State Management
-
-The app uses Flutter's built-in `StatefulWidget` for managing stopwatch state:
-- `Stopwatch` instance for time tracking
-- `Timer` for UI updates every 30 milliseconds
-- `setState()` for UI refresh when stopwatch state changes
-
-## 🧪 Testing
-
-The app includes basic widget tests to ensure UI functionality:
-
-To run tests:
 ```bash
-flutter test
+git clone https://github.com/Khaled-shahien/Stopwatch_App.git
+cd Stopwatch_App
+flutter pub get
+flutter run
 ```
 
-## 🤝 Contributing
+## Quality checks
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a pull request
+```bash
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze --no-pub
+flutter test --no-pub
+```
 
-## 📄 License
+The current widget test passes, and GitHub Actions repeats formatting, analysis,
+and tests on pull requests to `main`.
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Scope
 
-## 🙏 Acknowledgements
+This educational project intentionally focuses on stopwatch behavior. It does
+not persist sessions, record laps, or publish a store build.
 
-- [Flutter](https://flutter.dev/)
-- [Material Design](https://material.io/)
-- [Dart](https://dart.dev/)
+## Maintainer
+
+Built and maintained by [Khaled Shahien](https://github.com/Khaled-shahien).
