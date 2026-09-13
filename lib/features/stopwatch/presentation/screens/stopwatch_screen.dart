@@ -56,8 +56,8 @@ class _StopwatchScreenState extends State<StopwatchScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 30),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 30),
               child: Text(
                 'STOPWATCH',
                 style: TextStyle(
@@ -74,7 +74,7 @@ class _StopwatchScreenState extends State<StopwatchScreen> {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    SizedBox(
+                    const SizedBox(
                       width: 300,
                       height: 300,
                       child: CircularProgressIndicator(
@@ -136,7 +136,7 @@ class _StopwatchScreenState extends State<StopwatchScreen> {
                     opacity: _stopwatch.elapsedMilliseconds > 0 ? 1.0 : 0.0,
                     child: _buildControlButton(
                       icon: Icons.refresh,
-                      label: "Reset",
+                      label: 'Reset',
                       color: Colors.white24,
                       onTap: _stopwatch.elapsedMilliseconds > 0
                           ? _resetStopwatch
