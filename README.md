@@ -53,6 +53,10 @@ and tests on pull requests to `main`.
 This educational project intentionally focuses on stopwatch behavior. It does
 not persist sessions, record laps, or publish a store build.
 
+## License
+
+Released under the [MIT License](LICENSE).
+
 ## Maintainer
 
 Built and maintained by [Khaled Shahien](https://github.com/Khaled-shahien).
