@@ -6,10 +6,11 @@ controls in a compact mobile interface.
 
 ## Screenshots
 
-<p align="center">
-  <img src="screenshot/Screenshot_1.png" width="36%" alt="Stopwatch ready state">
-  <img src="screenshot/Screenshot_2.png" width="36%" alt="Stopwatch running state">
-</p>
+Captured from the running app on Android.
+
+| Ready | Running |
+|:---:|:---:|
+| <img src="docs/screenshots/01-ready.png" width="200" alt="Stopwatch ready state"> | <img src="docs/screenshots/02-running.png" width="200" alt="Stopwatch running state"> |
 
 ## Features
 
