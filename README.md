@@ -4,20 +4,28 @@ Stopwatch App is a focused Flutter exercise in timer state, responsive layout,
 and clear interaction feedback. It provides start, pause, resume, and reset
 controls in a compact mobile interface.
 
-## Interface
+## Screenshots
 
 <p align="center">
   <img src="screenshot/Screenshot_1.png" width="36%" alt="Stopwatch ready state">
   <img src="screenshot/Screenshot_2.png" width="36%" alt="Stopwatch running state">
 </p>
 
-## What it demonstrates
+## Features
 
 - Accurate elapsed-time presentation
 - Start, pause, resume, and reset interactions
 - Button state and visual feedback
-- Responsive Flutter layout and reusable stopwatch widgets
-- A widget test for the core screen behavior
+- Responsive layout built from reusable stopwatch widgets
+
+## Tech stack
+
+- Flutter 3.50 with the `material_ui` package
+- `google_fonts` for typography
+- `flutter_test` for widget tests
+- GitHub Actions for formatting, analysis, and tests
+
+## Architecture
 
 ```text
 lib/
@@ -28,7 +36,7 @@ lib/
 └── main.dart
 ```
 
-## Run locally
+## Getting started
 
 ```bash
 git clone https://github.com/Khaled-shahien/Stopwatch_App.git
@@ -37,7 +45,7 @@ flutter pub get
 flutter run
 ```
 
-## Quality checks
+## Testing
 
 ```bash
 dart format --output=none --set-exit-if-changed lib test
@@ -45,10 +53,10 @@ flutter analyze --no-pub
 flutter test --no-pub
 ```
 
-The current widget test passes, and GitHub Actions repeats formatting, analysis,
-and tests on pull requests to `main`.
+A widget test covers the core screen behavior. GitHub Actions repeats
+formatting, analysis, and tests on pull requests to `main`.
 
-## Scope
+## Project status
 
 This educational project intentionally focuses on stopwatch behavior. It does
 not persist sessions, record laps, or publish a store build.
