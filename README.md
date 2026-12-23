@@ -1,41 +1,54 @@
 # Stopwatch App
 
 Stopwatch App is a focused Flutter exercise in timer state, responsive layout,
-and clear interaction feedback. It provides start, pause, resume, and reset
+and clear interaction feedback. It provides start, pause, resume, lap, and reset
 controls in a compact mobile interface.
 
 ## Screenshots
 
 Captured from the running app on Android.
 
-| Ready | Running |
-|:---:|:---:|
-| <img src="docs/screenshots/01-ready.png" width="200" alt="Stopwatch ready state"> | <img src="docs/screenshots/02-running.png" width="200" alt="Stopwatch running state"> |
+| Ready | Running | Laps | Paused |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/01-ready.png" width="200" alt="Stopwatch ready state"> | <img src="docs/screenshots/02-running.png" width="200" alt="Stopwatch running state"> | <img src="docs/screenshots/03-laps.png" width="200" alt="Two recorded laps under the dial"> | <img src="docs/screenshots/04-paused.png" width="200" alt="Paused stopwatch with its laps"> |
+
+<img src="docs/screenshots/05-landscape.png" width="430" alt="Landscape layout with the dial next to the controls and laps">
 
 ## Features
 
-- Accurate elapsed-time presentation
-- Start, pause, resume, and reset interactions
-- Button state and visual feedback
-- Responsive layout built from reusable stopwatch widgets
+- Elapsed time to a hundredth of a second, with hours from one hour on; one turn
+  of the ring is one minute
+- Start, pause, resume and reset
+- Laps with their own time and the total, newest first
+- Buttons are enabled only when they do something, with labels for screen readers
+  and light haptic feedback
+- Dial and controls side by side on a phone in landscape; the dial scales with
+  the space that is left
+- The screen is redrawn only while the stopwatch runs
 
 ## Tech stack
 
 - Flutter 3.50 with the `material_ui` package
-- `google_fonts` for typography
-- `flutter_test` for widget tests
+- `flutter_test` for unit and widget tests
 - GitHub Actions for formatting, analysis, and tests
 
 ## Architecture
 
 ```text
 lib/
-├── core/constants.dart
+├── core/
+│   ├── constants.dart
+│   └── format_elapsed.dart
 ├── features/stopwatch/presentation/
 │   ├── screens/
 │   └── widgets/
 └── main.dart
 ```
+
+`StopwatchScreen` owns a Dart `Stopwatch`, which measures the time, and a timer that
+only redraws the screen. A late or skipped frame therefore never changes the
+result. The dial, controls and lap list are stateless widgets, and tests pass in
+a stopwatch they control.
 
 ## Getting started
 
@@ -54,13 +67,13 @@ flutter analyze --no-pub
 flutter test --no-pub
 ```
 
-A widget test covers the core screen behavior. GitHub Actions repeats
-formatting, analysis, and tests on pull requests to `main`.
+Seven tests cover the controls, laps, time formatting, and small, landscape and
+tablet screens with large text. GitHub Actions repeats formatting, analysis, and tests on pull requests to `main`.
 
 ## Project status
 
 This educational project intentionally focuses on stopwatch behavior. It does
-not persist sessions, record laps, or publish a store build.
+not save sessions, keep running after the app is closed, or publish a store build.
 
 ## License
 
