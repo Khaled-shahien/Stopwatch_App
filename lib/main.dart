@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:stopwatch_app/core/constants.dart';
 import 'package:stopwatch_app/features/stopwatch/presentation/screens/stopwatch_screen.dart';
 
 void main() {
@@ -6,21 +7,31 @@ void main() {
 }
 
 class StopwatchApp extends StatelessWidget {
-  const StopwatchApp({super.key});
+  const StopwatchApp({super.key, this.stopwatch});
+
+  /// Replaced in tests to control the time.
+  final Stopwatch? stopwatch;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Modern Stopwatch',
+      title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF1B202D),
+      theme: ThemeData(
         colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF6C63FF),
-          secondary: Color(0xFF03DAC6),
+          primary: AppColors.primary,
+          onPrimary: Colors.white,
+          secondary: AppColors.secondary,
+          // Reset and lap stay quieter than the main button.
+          secondaryContainer: AppColors.surface,
+          onSecondaryContainer: Colors.white,
+          error: AppColors.error,
+          onError: Colors.white,
+          surface: AppColors.background,
         ),
+        scaffoldBackgroundColor: AppColors.background,
       ),
-      home: const StopwatchScreen(),
+      home: StopwatchScreen(stopwatch: stopwatch),
     );
   }
 }
