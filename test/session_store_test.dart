@@ -92,9 +92,12 @@ void main() {
       });
 
       test('never counts backwards', () async {
-        await start();
-        clock.restart(-_minute * 60);
-        expect(await elapsed(), Duration.zero);
+        for (final setBack in [_minute * 60, _minute * 600]) {
+          clock.pass(_minute * 300);
+          await start();
+          clock.restart(-setBack);
+          expect(await elapsed(), Duration.zero);
+        }
       });
     });
   }

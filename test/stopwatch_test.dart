@@ -109,6 +109,11 @@ void main() {
       );
       expect(find.text('Laps copied'), findsOneWidget);
       // The message leaves the controls free.
+      final message = tester.getRect(find.text('Laps copied')).inflate(8);
+      for (final button in ['Reset', 'Pause', 'Lap']) {
+        final control = tester.getRect(find.byTooltip(button));
+        expect(message.overlaps(control), isFalse, reason: button);
+      }
       await app.press('Pause');
       expect(find.byTooltip('Start'), findsOneWidget);
     });
