@@ -35,6 +35,7 @@ void main() {
       (Size(320, 568), 2.0, Brightness.light),
       (Size(740, 360), 1.3, Brightness.dark),
       (Size(568, 320), 2.0, Brightness.light),
+      (Size(360, 340), 1.0, Brightness.dark),
       (Size(1024, 768), 1.0, Brightness.light),
     ]) {
       testWidgets('$name at $size, text × $scale, ${brightness.name}', (
@@ -48,8 +49,17 @@ void main() {
           brightness: brightness,
         );
         await go(app);
+        if (name.contains('laps') && size == const Size(320, 568)) {
+          // As large as asked for, not shrunk to fit.
+          final lap = find.text('01:21.00');
+          expect(tester.getRect(lap).size, tester.getSize(lap));
+        }
 
         expect(tester.takeException(), isNull);
+        expect(
+          Theme.of(tester.element(find.byType(Scaffold))).brightness,
+          brightness,
+        );
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         handle.dispose();

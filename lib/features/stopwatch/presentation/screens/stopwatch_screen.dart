@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -28,8 +29,11 @@ class _StopwatchScreenState extends State<StopwatchScreen>
     with SingleTickerProviderStateMixin {
   late Session _session = widget.session;
 
-  /// What the last reset cleared, until the next step.
+  /// What the last reset cleared, until something new is measured.
   Session? _beforeReset;
+
+  /// Two resets within this time are one: a finger that tapped twice.
+  static const _doubleTap = Duration(seconds: 2);
 
   /// The time of the current frame. Only what shows it is built again.
   late final _now = ValueNotifier(_readClock());
@@ -58,11 +62,9 @@ class _StopwatchScreenState extends State<StopwatchScreen>
   }
 
   void _change(Session Function(Duration now) next, {Session? beforeReset}) {
-    final now = _readClock();
     setState(() {
-      _session = next(now);
+      _session = next(_readClock());
       _beforeReset = beforeReset;
-      _now.value = now;
     });
     _tick();
     unawaited(_save());
@@ -81,7 +83,11 @@ class _StopwatchScreenState extends State<StopwatchScreen>
 
   void _toggle() {
     unawaited(HapticFeedback.lightImpact());
-    _change(_session.isRunning ? _session.pause : _session.start);
+    if (_session.isRunning) {
+      _change(_session.pause, beforeReset: _beforeReset);
+    } else {
+      _change(_session.start);
+    }
   }
 
   void _lap() {
@@ -91,7 +97,11 @@ class _StopwatchScreenState extends State<StopwatchScreen>
 
   void _reset() {
     unawaited(HapticFeedback.lightImpact());
-    _change(_session.reset, beforeReset: _session);
+    final isSecondTap = _session.elapsed(_readClock()) < _doubleTap;
+    _change(
+      _session.reset,
+      beforeReset: isSecondTap ? _beforeReset ?? _session : _session,
+    );
   }
 
   void _undoReset() {
@@ -99,12 +109,23 @@ class _StopwatchScreenState extends State<StopwatchScreen>
     _change((_) => before);
   }
 
+  /// Below this height the controls go next to the dial.
+  static const double _lowHeight = 480;
+
   Future<void> _copyLaps() async {
     final messenger = ScaffoldMessenger.of(context);
+    final isLow = MediaQuery.sizeOf(context).height < _lowHeight;
     await Clipboard.setData(ClipboardData(text: _session.describeLaps()));
     messenger
       ..clearSnackBars()
-      ..showSnackBar(const SnackBar(content: Text('Laps copied')));
+      ..showSnackBar(
+        SnackBar(
+          content: const Text('Laps copied'),
+          behavior: SnackBarBehavior.floating,
+          // Above the controls, which stay in reach.
+          margin: EdgeInsets.fromLTRB(16, 0, 16, isLow ? 16 : 144),
+        ),
+      );
   }
 
   @override
@@ -152,12 +173,14 @@ class _StopwatchScreenState extends State<StopwatchScreen>
           child: LayoutBuilder(
             builder: (context, constraints) {
               // A phone on its side: dial and controls next to each other.
-              if (constraints.maxHeight < 480 &&
+              if (constraints.maxHeight < _lowHeight &&
                   constraints.maxWidth > constraints.maxHeight) {
                 return Row(
                   children: [
                     Expanded(child: Center(child: dial)),
-                    Expanded(
+                    SizedBox(
+                      // The three buttons need their room in split screen too.
+                      width: math.max(224, constraints.maxWidth / 2),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -176,20 +199,22 @@ class _StopwatchScreenState extends State<StopwatchScreen>
                   ),
                   child: Column(
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 24, bottom: 8),
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            'STOPWATCH',
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              letterSpacing: 4,
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.onSurfaceVariant,
+                      // On a small phone the laps need the room more.
+                      if (constraints.maxHeight >= 640)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 24, bottom: 8),
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              'STOPWATCH',
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                letterSpacing: 4,
+                                fontWeight: FontWeight.bold,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
                         ),
-                      ),
                       Expanded(flex: 3, child: Center(child: dial)),
                       if (hasLaps) Expanded(flex: 3, child: laps) else undo,
                       controls,

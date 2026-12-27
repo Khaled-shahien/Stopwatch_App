@@ -41,3 +41,12 @@ Duration uptime() {
     microseconds: _time.ref.nanoseconds ~/ 1000,
   );
 }
+
+String? bootId() {
+  if (!Platform.isAndroid && !Platform.isLinux) return null;
+  try {
+    return File('/proc/sys/kernel/random/boot_id').readAsStringSync().trim();
+  } on FileSystemException {
+    return null;
+  }
+}

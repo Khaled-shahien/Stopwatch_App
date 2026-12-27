@@ -5,7 +5,7 @@ import 'package:stopwatch_app/features/stopwatch/domain/session.dart';
 import 'package:stopwatch_app/features/stopwatch/presentation/widgets/stopwatch_dial.dart';
 
 /// The lap that is going on and the recorded ones, newest first.
-class LapList extends StatelessWidget {
+class LapList extends StatefulWidget {
   const LapList({
     super.key,
     required this.session,
@@ -18,7 +18,31 @@ class LapList extends StatelessWidget {
   final VoidCallback onCopy;
 
   @override
+  State<LapList> createState() => _LapListState();
+}
+
+class _LapListState extends State<LapList> {
+  final _scroll = ScrollController();
+
+  @override
+  void didUpdateWidget(LapList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.session.laps.length <= oldWidget.session.laps.length) return;
+    // Back to the top, where the new lap is seen and read out.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) _scroll.jumpTo(0);
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final session = widget.session;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final count = session.laps.length;
@@ -37,7 +61,7 @@ class LapList extends StatelessWidget {
                 ),
               ),
               IconButton(
-                onPressed: onCopy,
+                onPressed: widget.onCopy,
                 tooltip: 'Copy laps',
                 icon: const Icon(Icons.copy_rounded, size: 22),
               ),
@@ -46,6 +70,7 @@ class LapList extends StatelessWidget {
         ),
         Expanded(
           child: ListView.separated(
+            controller: _scroll,
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
             itemCount: count + 1,
             separatorBuilder: (_, _) =>
@@ -53,7 +78,7 @@ class LapList extends StatelessWidget {
             itemBuilder: (context, index) {
               if (index == 0) {
                 return ValueListenableBuilder(
-                  valueListenable: now,
+                  valueListenable: widget.now,
                   builder: (context, now, _) =>
                       _LapRow(number: count + 1, time: session.currentLap(now)),
                 );
@@ -147,22 +172,13 @@ class _LapRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     name,
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: lapTime,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: totalTime,
-                          ),
-                        ),
-                      ],
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 16,
+                        children: [lapTime, totalTime],
+                      ),
                     ),
                   ],
                 )

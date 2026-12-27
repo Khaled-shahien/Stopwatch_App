@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stopwatch_app/features/stopwatch/data/clock.dart';
@@ -50,28 +52,56 @@ void main() {
     expect(await elapsed(), _minute);
   });
 
-  test('goes on over a restart of the phone', () async {
+  test('nor does a date that was set back', () async {
     await start();
-    clock
-      ..pass(_minute * 3)
-      ..restart(_minute);
-    expect(await elapsed(), _minute * 4);
+    clock.pass(_minute * 120);
+    clock.time = clock.time.subtract(_minute * 110);
+    expect(await elapsed(), _minute * 120);
+    clock.time = clock.time.subtract(const Duration(days: 1));
+    expect(await elapsed(), _minute * 120);
   });
 
-  test('also when the phone has been on for longer than before', () async {
-    clock.sinceStart = _minute;
+  test('nor a date that was set forward, where a restart is known', () async {
+    clock.boot = 'first';
     await start();
-    clock
-      ..pass(_minute * 9)
-      ..restart(_minute)
-      ..pass(_minute * 5);
-    expect(await elapsed(), _minute * 15);
+    clock.pass(_minute);
+    clock.time = clock.time.add(const Duration(days: 1));
+    expect(await elapsed(), _minute);
   });
 
-  test('never counts backwards', () async {
-    await start();
-    clock.restart(-_minute * 60);
-    expect(await elapsed(), Duration.zero);
+  for (final boot in [null, 'first']) {
+    group(boot == null ? 'without a boot id' : 'with a boot id', () {
+      setUp(() => clock.boot = boot);
+
+      test('goes on over a restart of the phone', () async {
+        await start();
+        clock
+          ..pass(_minute * 3)
+          ..restart(_minute);
+        expect(await elapsed(), _minute * 4);
+      });
+
+      test('also when the phone is on for longer than before', () async {
+        clock.sinceStart = _minute;
+        await start();
+        clock
+          ..pass(_minute * 9)
+          ..restart(_minute)
+          ..pass(_minute * 5);
+        expect(await elapsed(), _minute * 15);
+      });
+
+      test('never counts backwards', () async {
+        await start();
+        clock.restart(-_minute * 60);
+        expect(await elapsed(), Duration.zero);
+      });
+    });
+  }
+
+  test('a clock that runs backwards takes nothing away', () {
+    final session = const Session(before: _minute).start(_minute * 5);
+    expect(session.elapsed(_minute * 2), _minute);
   });
 
   test('what cannot be read is a new stopwatch', () async {
@@ -93,4 +123,14 @@ void main() {
       lessThan(const Duration(milliseconds: 20)),
     );
   });
+
+  test('the clock is the one that also counts the time asleep', () {
+    // The first number is the time since the start, sleep included.
+    final uptime = File('/proc/uptime').readAsStringSync().split(' ').first;
+    expect(
+      const Clock().uptime().inMilliseconds / 1000,
+      closeTo(double.parse(uptime), 1),
+    );
+    expect(const Clock().bootId(), hasLength(36));
+  }, testOn: 'linux');
 }

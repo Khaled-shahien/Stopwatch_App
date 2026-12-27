@@ -16,6 +16,12 @@ class FakeClock implements Clock {
   @override
   DateTime now() => time;
 
+  /// `null` as on a phone that does not tell.
+  String? boot;
+
+  @override
+  String? bootId() => boot;
+
   void pass(Duration duration) {
     sinceStart += duration;
     time = time.add(duration);
@@ -25,6 +31,7 @@ class FakeClock implements Clock {
   void restart(Duration duration) {
     time = time.add(duration);
     sinceStart = const Duration(seconds: 20);
+    if (boot != null) boot = '$boot again';
   }
 }
 

@@ -13,8 +13,8 @@ class SessionStore {
 
   static const _key = 'session';
 
-  /// A phone needs longer than this to start. When the two clocks disagree by
-  /// more, it was restarted in the meantime.
+  /// A phone needs longer than this to start. When the date and time went on by
+  /// so much more than the other clock, it was restarted in the meantime.
   static const _shortestRestart = Duration(seconds: 30);
 
   Future<void> save(Session session) async {
@@ -26,6 +26,7 @@ class SessionStore {
         'savedAt': {
           'uptime': uptime.inMicroseconds,
           'time': clock.now().microsecondsSinceEpoch,
+          'boot': ?clock.bootId(),
         },
     });
     final preferences = await SharedPreferences.getInstance();
@@ -68,8 +69,10 @@ class SessionStore {
     final byTime = clock.now().difference(
       DateTime.fromMicrosecondsSinceEpoch(savedAt['time'] as int),
     );
-    final wasRestarted =
-        byUptime.isNegative || (byTime - byUptime).abs() > _shortestRestart;
+    final wasRestarted = switch ((savedAt['boot'], clock.bootId())) {
+      (final String before, final String now) => before != now,
+      _ => byUptime.isNegative || byTime - byUptime > _shortestRestart,
+    };
     if (!wasRestarted) return byUptime;
     return byTime.isNegative ? Duration.zero : byTime;
   }

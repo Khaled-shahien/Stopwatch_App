@@ -108,20 +108,46 @@ void main() {
         'Lap 2: 1:01:00.00 (total 1:01:10.00)',
       );
       expect(find.text('Laps copied'), findsOneWidget);
+      // The message leaves the controls free.
+      await app.press('Pause');
+      expect(find.byTooltip('Start'), findsOneWidget);
     });
 
     testWidgets('are read out when they are recorded', (tester) async {
       final app = await App.open(tester);
       await app.press('Start');
-      await app.pass(_second * 10);
-      await app.press('Lap');
+      for (var i = 0; i < 2; i++) {
+        await app.pass(_second * 10);
+        await app.press('Lap');
+      }
       expect(
-        tester.getSemantics(find.text('Lap 1')),
+        tester.getSemantics(find.text('Lap 2')),
         isSemantics(
           isLiveRegion: true,
-          label: 'Lap 1\n00:10.00\ntotal 00:10.00',
+          label: 'Lap 2\n00:10.00\ntotal 00:20.00',
         ),
       );
+      for (final other in ['Lap 1', 'Lap 3']) {
+        expect(
+          tester.getSemantics(find.text(other)),
+          isSemantics(isLiveRegion: false),
+        );
+      }
+    });
+
+    testWidgets('come into view when they are recorded', (tester) async {
+      final app = await App.open(tester);
+      await app.press('Start');
+      for (var i = 0; i < 20; i++) {
+        await app.pass(_second);
+        await app.press('Lap');
+      }
+      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await app.frame();
+      expect(find.text('Lap 20').hitTestable(), findsNothing);
+      await app.pass(_second);
+      await app.press('Lap');
+      expect(find.text('Lap 21').hitTestable(), findsOneWidget);
     });
   });
 
@@ -159,6 +185,34 @@ void main() {
       expect(app.time, '00:14.00');
       await app.pass(_second);
       expect(app.time, '00:15.00');
+    });
+
+    testWidgets('by two taps or with a pause can still be undone', (
+      tester,
+    ) async {
+      final app = await App.open(tester);
+      await app.press('Start');
+      await app.pass(const Duration(hours: 1));
+      await app.press('Lap');
+      await app.press('Reset');
+      await app.pass(const Duration(milliseconds: 200));
+      await app.press('Reset');
+      await app.pass(_second);
+      await app.press('Pause');
+      await app.tap('Undo reset');
+      expect(app.time, '1:00:01.20');
+      expect(find.text('Lap 1'), findsOneWidget);
+    });
+
+    testWidgets('of the next measurement brings back that one', (tester) async {
+      final app = await App.open(tester);
+      await app.press('Start');
+      await app.pass(const Duration(hours: 1));
+      await app.press('Reset');
+      await app.pass(_second * 30);
+      await app.press('Reset');
+      await app.tap('Undo reset');
+      expect(app.time, '00:30.00');
     });
 
     testWidgets('is final once something new is measured', (tester) async {

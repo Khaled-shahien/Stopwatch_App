@@ -24,8 +24,11 @@ class Session {
 
   bool get isEmpty => !isRunning && before == Duration.zero;
 
-  Duration elapsed(Duration now) =>
-      startedAt == null ? before : before + (now - startedAt!);
+  /// Never less than before the last start, whatever the clock says.
+  Duration elapsed(Duration now) => switch (startedAt) {
+    final started? when now > started => before + (now - started),
+    _ => before,
+  };
 
   Session start(Duration now) =>
       isRunning ? this : Session(before: before, startedAt: now, laps: laps);
