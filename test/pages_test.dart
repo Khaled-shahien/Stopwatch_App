@@ -56,6 +56,23 @@ void main() {
         }
 
         expect(tester.takeException(), isNull);
+        for (final lap in ['01:21.00', '01:04.00']) {
+          final time = find.text(lap);
+          if (!tester.any(time)) continue;
+          final row = find.ancestor(
+            of: time,
+            matching: find.byType(MergeSemantics),
+          );
+          final total = find.descendant(of: row, matching: find.byType(Text));
+          // Next to each other with a gap, or on two lines.
+          final gap = EdgeInsets.symmetric(horizontal: 8, vertical: -1);
+          expect(
+            gap
+                .inflateRect(tester.getRect(time))
+                .overlaps(tester.getRect(total.last)),
+            isFalse,
+          );
+        }
         expect(
           Theme.of(tester.element(find.byType(Scaffold))).brightness,
           brightness,

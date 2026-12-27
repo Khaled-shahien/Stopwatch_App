@@ -192,6 +192,7 @@ class _LapRow extends StatelessWidget {
                         child: lapTime,
                       ),
                     ),
+                    const SizedBox(width: 12),
                     Expanded(
                       flex: 3,
                       child: Align(
