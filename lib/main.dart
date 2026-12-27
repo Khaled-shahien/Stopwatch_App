@@ -1,37 +1,37 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:stopwatch_app/core/app_theme.dart';
 import 'package:stopwatch_app/core/constants.dart';
+import 'package:stopwatch_app/features/stopwatch/data/session_store.dart';
+import 'package:stopwatch_app/features/stopwatch/domain/session.dart';
 import 'package:stopwatch_app/features/stopwatch/presentation/screens/stopwatch_screen.dart';
 
-void main() {
-  runApp(const StopwatchApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  const store = SessionStore();
+  // The first frame already shows the right time.
+  runApp(StopwatchApp(store: store, session: await store.load()));
 }
 
 class StopwatchApp extends StatelessWidget {
-  const StopwatchApp({super.key, this.stopwatch});
+  const StopwatchApp({
+    super.key,
+    this.store = const SessionStore(),
+    this.session = const Session(),
+  });
 
-  /// Replaced in tests to control the time.
-  final Stopwatch? stopwatch;
+  final SessionStore store;
+
+  /// The measurement to go on with.
+  final Session session;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: const ColorScheme.dark(
-          primary: AppColors.primary,
-          onPrimary: Colors.white,
-          secondary: AppColors.secondary,
-          // Reset and lap stay quieter than the main button.
-          secondaryContainer: AppColors.surface,
-          onSecondaryContainer: Colors.white,
-          error: AppColors.error,
-          onError: Colors.white,
-          surface: AppColors.background,
-        ),
-        scaffoldBackgroundColor: AppColors.background,
-      ),
-      home: StopwatchScreen(stopwatch: stopwatch),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      home: StopwatchScreen(store: store, session: session),
     );
   }
 }
